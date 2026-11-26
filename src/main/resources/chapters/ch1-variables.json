@@ -1,0 +1,46 @@
+{
+  "id": "ch1",
+  "title": "Les variables",
+  "lesson": "Une variable est une case memoire qui porte un nom et un type. En Java on declare le type avant le nom : int age = 20; Le type int stocke un entier, double un nombre a virgule, boolean vrai ou faux, String du texte. Une variable doit etre declaree avant d'etre utilisee, et on ne peut pas y ranger une valeur d'un autre type.",
+  "exercises": [
+    {
+      "id": "ch1-1",
+      "type": "MCQ",
+      "question": "Quel type faut-il pour stocker la valeur 3.14 ?",
+      "choices": ["int", "double", "boolean", "char"],
+      "answer": 1,
+      "explanation": "3.14 a une partie decimale : il faut un double. Un int ne garde que la partie entiere."
+    },
+    {
+      "id": "ch1-2",
+      "type": "MCQ",
+      "question": "Que vaut x apres : int x = 7 / 2; ?",
+      "choices": ["3.5", "3", "4", "Erreur de compilation"],
+      "answer": 1,
+      "explanation": "La division de deux int est une division entiere : 7 / 2 vaut 3."
+    },
+    {
+      "id": "ch1-3",
+      "type": "FILL_BLANK",
+      "code": "___ prenom = \"Ismail\";",
+      "answers": ["String"],
+      "explanation": "Le texte entre guillemets est une chaine de caracteres : type String, avec un S majuscule."
+    },
+    {
+      "id": "ch1-4",
+      "type": "FIX_BUG",
+      "code": "public class Main {\n    public static void main(String[] args) {\n        int a = 5\n        System.out.println(a * 2);\n    }\n}",
+      "expectedOutput": "10",
+      "hint": "Regarde la fin de chaque instruction.",
+      "explanation": "Il manque le point-virgule apres int a = 5."
+    },
+    {
+      "id": "ch1-5",
+      "type": "WRITE_CODE",
+      "statement": "Declare une variable age valant 20 et affiche-la.",
+      "starterCode": "public class Main {\n    public static void main(String[] args) {\n        \n    }\n}",
+      "expectedOutput": "20",
+      "explanation": "int age = 20; puis System.out.println(age);"
+    }
+  ]
+}
