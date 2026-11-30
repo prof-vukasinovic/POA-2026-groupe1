@@ -1,14 +1,14 @@
 package fr.eidd.javalearn.view;
 
 import fr.eidd.javalearn.controller.DashboardController;
-import fr.eidd.javalearn.model.Chapter;
+import fr.eidd.javalearn.service.JsonChapterLoader;
+import fr.eidd.javalearn.service.JsonProgressService;
 import fr.eidd.javalearn.service.ProgressListener;
 import fr.eidd.javalearn.service.ProgressService;
 import fr.eidd.javalearn.service.Session;
 
 import javax.swing.*;
 import java.awt.*;
-import java.util.List;
 
 public class DashboardPanel extends JPanel implements ProgressListener {
 
@@ -16,6 +16,17 @@ public class DashboardPanel extends JPanel implements ProgressListener {
     private final JLabel labelTitre;
     private final JPanel panneauChapitres;
     private final JLabel labelARevoir;
+
+    public DashboardPanel() {
+        this(
+                new DashboardController(
+                        new JsonProgressService(),
+                        new JsonChapterLoader(),
+                        null
+                ),
+                null
+        );
+    }
 
     public DashboardPanel(DashboardController controleur, ProgressService serviceProgression) {
         this.controleur = controleur;
@@ -35,13 +46,13 @@ public class DashboardPanel extends JPanel implements ProgressListener {
         setLayout(new BorderLayout(16, 16));
         setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
 
-        JPanel barreSuperieure = new JPanel(new BorderLayout());
+        var barreSuperieure = new JPanel(new BorderLayout());
 
-        JButton boutonChapitres = new JButton("← Chapitres");
-        boutonChapitres.addActionListener(e -> controleur.allerVersChapitres());
+        var boutonChapitres = new JButton("← Chapitres");
+        boutonChapitres.addActionListener(evenement -> controleur.allerVersChapitres());
 
-        JButton boutonDeconnexion = new JButton("Déconnexion");
-        boutonDeconnexion.addActionListener(e -> controleur.deconnexion());
+        var boutonDeconnexion = new JButton("Déconnexion");
+        boutonDeconnexion.addActionListener(evenement -> controleur.deconnexion());
 
         labelTitre.setFont(labelTitre.getFont().deriveFont(Font.BOLD, 22f));
 
@@ -51,11 +62,11 @@ public class DashboardPanel extends JPanel implements ProgressListener {
         add(barreSuperieure, BorderLayout.NORTH);
 
         panneauChapitres.setLayout(new BoxLayout(panneauChapitres, BoxLayout.Y_AXIS));
-        JScrollPane defilementChapitres = new JScrollPane(panneauChapitres);
+        var defilementChapitres = new JScrollPane(panneauChapitres);
         defilementChapitres.setBorder(BorderFactory.createEmptyBorder());
         add(defilementChapitres, BorderLayout.CENTER);
 
-        JPanel panneauInferieur = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        var panneauInferieur = new JPanel(new FlowLayout(FlowLayout.LEFT));
         panneauInferieur.setBorder(BorderFactory.createEmptyBorder(8, 0, 0, 0));
         labelARevoir.setFont(labelARevoir.getFont().deriveFont(Font.BOLD, 14f));
         panneauInferieur.add(labelARevoir);
@@ -66,19 +77,18 @@ public class DashboardPanel extends JPanel implements ProgressListener {
         labelTitre.setText("Ma progression — " + controleur.getNomUtilisateur());
         panneauChapitres.removeAll();
 
-        List<Chapter> chapitres = controleur.getChapitres();
-        for (Chapter chapitre : chapitres) {
-            double taux = controleur.getProgressionChapitre(chapitre.getId());
-            int pourcentage = (int) Math.round(taux * 100);
+        for (var chapitre : controleur.getChapitres()) {
+            var taux = controleur.getProgressionChapitre(chapitre.getId());
+            var pourcentage = (int) Math.round(taux * 100);
 
-            JPanel ligneChapitre = new JPanel(new BorderLayout(12, 6));
+            var ligneChapitre = new JPanel(new BorderLayout(12, 6));
             ligneChapitre.setMaximumSize(new Dimension(Integer.MAX_VALUE, 55));
             ligneChapitre.setBorder(BorderFactory.createEmptyBorder(6, 4, 6, 4));
 
-            JLabel labelNomChapitre = new JLabel(chapitre.getTitle());
+            var labelNomChapitre = new JLabel(chapitre.getTitle());
             labelNomChapitre.setPreferredSize(new Dimension(220, 28));
 
-            JProgressBar barreProgression = new JProgressBar(0, 100);
+            var barreProgression = new JProgressBar(0, 100);
             barreProgression.setValue(pourcentage);
             barreProgression.setStringPainted(true);
             barreProgression.setString(pourcentage + " %");
@@ -88,7 +98,7 @@ public class DashboardPanel extends JPanel implements ProgressListener {
             panneauChapitres.add(ligneChapitre);
         }
 
-        List<String> exercicesARevoir = controleur.getExercicesARevoir();
+        var exercicesARevoir = controleur.getExercicesARevoir();
         if (exercicesARevoir.isEmpty()) {
             labelARevoir.setText("À revoir : aucun");
         } else {

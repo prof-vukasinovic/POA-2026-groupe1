@@ -1,71 +1,66 @@
 package fr.eidd.javalearn.controller;
 
-import fr.eidd.javalearn.model.User;
 import fr.eidd.javalearn.service.AuthService;
 import fr.eidd.javalearn.service.Session;
 import fr.eidd.javalearn.view.Screen;
 
-import java.util.Arrays;
 import java.util.Optional;
 
 public class LoginController {
 
-    private final AuthService authService;
-    private final NavigationController navigationController;
+    private final AuthService serviceAuthentification;
+    private final NavigationController controleurNavigation;
 
-    public LoginController(AuthService authService, NavigationController navigationController) {
-        this.authService = authService;
-        this.navigationController = navigationController;
+    public LoginController(AuthService serviceAuthentification, NavigationController controleurNavigation) {
+        this.serviceAuthentification = serviceAuthentification;
+        this.controleurNavigation = controleurNavigation;
     }
 
-    public void login(String nomUtilisateur, char[] motDePasse) {
+    public boolean seConnecter(String nomUtilisateur, char[] motDePasse) {
         if (nomUtilisateur == null || nomUtilisateur.isBlank() || motDePasse == null || motDePasse.length == 0) {
-            throw new IllegalArgumentException("Veuillez remplir tous les champs.");
+            return false;
+        }
+
+        var utilisateur = serviceAuthentification.login(nomUtilisateur.trim(), motDePasse);
+        if (utilisateur.isPresent()) {
+            Session.get().setCurrentUser(utilisateur.get());
+            if (controleurNavigation != null) {
+                controleurNavigation.show(Screen.CHAPTERS);
+            }
+            return true;
+        }
+        return false;
+    }
+
+    public Optional<String> inscrire(String nomUtilisateur, char[] motDePasse) {
+        if (nomUtilisateur == null || nomUtilisateur.isBlank()) {
+            return Optional.of("Le nom d'utilisateur est obligatoire.");
+        }
+        if (motDePasse == null || motDePasse.length < 4) {
+            return Optional.of("Le mot de passe doit contenir au moins 4 caractères.");
         }
 
         try {
-            Optional<User> utilisateur = authService.login(nomUtilisateur.trim(), motDePasse);
-            if (utilisateur.isPresent()) {
-                Session.get().setCurrentUser(utilisateur.get());
-                navigationController.show(Screen.CHAPTERS);
-            } else {
-                throw new IllegalArgumentException("Nom d'utilisateur ou mot de passe incorrect.");
+            var utilisateur = serviceAuthentification.register(nomUtilisateur.trim(), motDePasse);
+            Session.get().setCurrentUser(utilisateur);
+            if (controleurNavigation != null) {
+                controleurNavigation.show(Screen.CHAPTERS);
             }
-        } finally {
-            Arrays.fill(motDePasse, '\0');
-        }
-    }
-
-    public void register(String nomUtilisateur, char[] motDePasse, char[] confirmationMotDePasse) {
-        if (nomUtilisateur == null || nomUtilisateur.isBlank() || motDePasse == null || motDePasse.length == 0) {
-            throw new IllegalArgumentException("Veuillez remplir tous les champs.");
-        }
-        if (!Arrays.equals(motDePasse, confirmationMotDePasse)) {
-            throw new IllegalArgumentException("Les mots de passe ne correspondent pas.");
-        }
-
-        try {
-            User nouvelUtilisateur = authService.register(nomUtilisateur.trim(), motDePasse);
-            Session.get().setCurrentUser(nouvelUtilisateur);
-            navigationController.show(Screen.CHAPTERS);
-        } finally {
-            Arrays.fill(motDePasse, '\0');
-            if (confirmationMotDePasse != null) {
-                Arrays.fill(confirmationMotDePasse, '\0');
-            }
+            return Optional.empty();
+        } catch (IllegalArgumentException erreur) {
+            return Optional.of(erreur.getMessage());
         }
     }
 
     public void allerVersInscription() {
-        navigationController.show(Screen.REGISTER);
+        if (controleurNavigation != null) {
+            controleurNavigation.show(Screen.REGISTER);
+        }
     }
 
     public void allerVersConnexion() {
-        navigationController.show(Screen.LOGIN);
-    }
-
-    public void logout() {
-        Session.get().setCurrentUser(null);
-        navigationController.show(Screen.LOGIN);
+        if (controleurNavigation != null) {
+            controleurNavigation.show(Screen.LOGIN);
+        }
     }
 }

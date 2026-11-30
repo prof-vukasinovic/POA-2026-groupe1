@@ -4,143 +4,147 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 import fr.eidd.javalearn.model.Chapter;
+import fr.eidd.javalearn.model.Progress;
 
-import java.io.*;
+import java.io.IOException;
+import java.io.Reader;
+import java.io.Writer;
 import java.lang.reflect.Type;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 public class JsonProgressService implements ProgressService {
 
-    // Règle P3 : Stockage dans le dossier système de l'utilisateur
-    private static final String DATA_DIR = System.getProperty("user.home") + File.separator + ".javalearn";
-    private static final String FILE_PATH = DATA_DIR + File.separator + "progress.json";
-
+    private final Path fichierProgression;
+    private final ChapterLoader chargeurChapitres;
     private final Gson gson;
-    private final ChapterLoader chapterLoader;
-    private final List<ProgressListener> listeners;
+    private final List<ProgressListener> observateurs;
 
-    // Structure interne dédiée à Gson pour structurer le fichier progress.json
-    private static class UserProgress {
-        String userId;
-        Map<String, Set<String>> correctExercisesByChapter = new HashMap<>();
-        Set<String> exercisesToReview = new HashSet<>();
-
-        public UserProgress(String userId) {
-            this.userId = userId;
-        }
+    public JsonProgressService() {
+        this(new JsonChapterLoader());
     }
 
-    // Le constructeur demande le ChapterLoader (développé par Ismail/P1) pour
-    // pouvoir compter le nombre total d'exercices d'un chapitre et calculer le pourcentage.
-    public JsonProgressService(ChapterLoader chapterLoader) {
-        this.chapterLoader = chapterLoader;
+    public JsonProgressService(ChapterLoader chargeurChapitres) {
+        this(chargeurChapitres, Path.of(System.getProperty("user.home"), ".javalearn"));
+    }
+
+    public JsonProgressService(ChapterLoader chargeurChapitres, Path dossierDonnees) {
+        this.chargeurChapitres = chargeurChapitres;
+        this.fichierProgression = dossierDonnees.resolve("progress.json");
         this.gson = new GsonBuilder().setPrettyPrinting().create();
-        this.listeners = new CopyOnWriteArrayList<>();
-        ensureDataDirectoryExists();
+        this.observateurs = new CopyOnWriteArrayList<>();
+        initialiserDossier(dossierDonnees);
     }
 
-    private void ensureDataDirectoryExists() {
+    private void initialiserDossier(Path dossier) {
         try {
-            Path path = Paths.get(DATA_DIR);
-            if (!Files.exists(path)) {
-                Files.createDirectories(path);
-            }
-        } catch (IOException e) {
-            throw new RuntimeException("Impossible de créer le dossier de données : " + DATA_DIR, e);
-        }
-    }
-
-    private Map<String, UserProgress> loadAllProgress() {
-        File file = new File(FILE_PATH);
-        if (!file.exists()) return new HashMap<>();
-
-        try (Reader reader = new FileReader(file)) {
-            Type type = new TypeToken>(){}.getType();
-            Map<String, UserProgress> data = gson.fromJson(reader, type);
-            return data == null ? new HashMap<>() : data;
-        } catch (IOException e) {
-            System.err.println("Erreur de lecture de la progression : " + e.getMessage());
-            return new HashMap<>();
-        }
-    }
-
-    private void saveAllProgress(Map<String, UserProgress> data) {
-        try (Writer writer = new FileWriter(FILE_PATH)) {
-            gson.toJson(data, writer);
-        } catch (IOException e) {
-            throw new RuntimeException("Erreur de sauvegarde de la progression", e);
+            Files.createDirectories(dossier);
+        } catch (IOException erreur) {
+            throw new IllegalStateException("Impossible de créer le dossier " + dossier, erreur);
         }
     }
 
     @Override
-    public void record(String userId, String chapterId, String exerciseId, boolean correct) {
-        Map<String, UserProgress> allProgress = loadAllProgress();
-        UserProgress userProgress = allProgress.computeIfAbsent(userId, UserProgress::new);
-
-        Set<String> correctInChapter = userProgress.correctExercisesByChapter
-                .computeIfAbsent(chapterId, k -> new HashSet<>());
-
-        if (correct) {
-            correctInChapter.add(exerciseId);
-            // Si l'exercice est réussi, on le retire de la liste "À revoir"
-            userProgress.exercisesToReview.remove(exerciseId);
-        } else {
-            // Si c'est un échec, on l'ajoute à la liste "À revoir"
-            userProgress.exercisesToReview.add(exerciseId);
+    public synchronized void record(String userId, String chapterId, String exerciseId, boolean correct) {
+        if (userId == null || chapterId == null || exerciseId == null) {
+            return;
         }
 
-        saveAllProgress(allProgress);
-        notifyListeners(userId);
+        var progressions = chargerTout();
+        progressions.removeIf(progression ->
+                userId.equals(progression.identifiantUtilisateur())
+                        && chapterId.equals(progression.identifiantChapitre())
+                        && exerciseId.equals(progression.identifiantExercice())
+        );
+        progressions.add(new Progress(userId, chapterId, exerciseId, correct));
+        sauvegarderTout(progressions);
+
+        notifierObservateurs(userId);
     }
 
     @Override
-    public double completion(String userId, String chapterId) {
-        Map<String, UserProgress> allProgress = loadAllProgress();
-        UserProgress userProgress = allProgress.get(userId);
-
-        if (userProgress == null || !userProgress.correctExercisesByChapter.containsKey(chapterId)) {
+    public synchronized double completion(String userId, String chapterId) {
+        if (userId == null || chapterId == null) {
             return 0.0;
         }
 
-        int correctCount = userProgress.correctExercisesByChapter.get(chapterId).size();
-
-        // Récupère le nombre total d'exercices du chapitre grâce au ChapterLoader
-        int totalExercises = 1;
-        if (chapterLoader != null) {
-            for (Chapter chapter : chapterLoader.loadAll()) {
-                if (chapter.getId().equals(chapterId)) {
-                    totalExercises = chapter.getExercises().size();
-                    break;
-                }
-            }
+        var totalExercices = trouverNombreExercicesChapitre(chapterId);
+        if (totalExercices <= 0) {
+            return 0.0;
         }
 
-        return Math.min(1.0, (double) correctCount / totalExercises);
+        var reussis = chargerTout().stream()
+                .filter(progression -> userId.equals(progression.identifiantUtilisateur()))
+                .filter(progression -> chapterId.equals(progression.identifiantChapitre()))
+                .filter(Progress::estReussi)
+                .map(Progress::identifiantExercice)
+                .distinct()
+                .count();
+
+        return Math.min(1.0, (double) reussis / totalExercices);
     }
 
     @Override
-    public List<String> toReview(String userId) {
-        Map<String, UserProgress> allProgress = loadAllProgress();
-        UserProgress userProgress = allProgress.get(userId);
-
-        if (userProgress == null) {
-            return new ArrayList<>();
+    public synchronized List<String> toReview(String userId) {
+        if (userId == null) {
+            return List.of();
         }
-        return new ArrayList<>(userProgress.exercisesToReview);
+
+        return chargerTout().stream()
+                .filter(progression -> userId.equals(progression.identifiantUtilisateur()))
+                .filter(progression -> !progression.estReussi())
+                .map(Progress::identifiantExercice)
+                .distinct()
+                .toList();
     }
 
     @Override
     public void addListener(ProgressListener listener) {
-        listeners.add(listener);
+        if (listener != null) {
+            observateurs.add(listener);
+        }
     }
 
-    private void notifyListeners(String userId) {
-        for (ProgressListener listener : listeners) {
-            listener.progressChanged(userId); // Déclenche le rafraîchissement du Dashboard
+    private void notifierObservateurs(String userId) {
+        for (var observateur : observateurs) {
+            observateur.progressChanged(userId);
+        }
+    }
+
+    private int trouverNombreExercicesChapitre(String chapterId) {
+        if (chargeurChapitres == null) {
+            return 0;
+        }
+        for (Chapter chapitre : chargeurChapitres.loadAll()) {
+            if (chapterId.equals(chapitre.getId()) && chapitre.getExercises() != null) {
+                return chapitre.getExercises().size();
+            }
+        }
+        return 0;
+    }
+
+    private List<Progress> chargerTout() {
+        if (!Files.exists(fichierProgression)) {
+            return new ArrayList<>();
+        }
+        try (Reader lecteur = Files.newBufferedReader(fichierProgression, StandardCharsets.UTF_8)) {
+            Type typeListe = new TypeToken<ArrayList<Progress>>() {}.getType();
+            List<Progress> donnees = gson.fromJson(lecteur, typeListe);
+            return donnees != null ? donnees : new ArrayList<>();
+        } catch (IOException erreur) {
+            throw new IllegalStateException("Erreur de lecture de progress.json", erreur);
+        }
+    }
+
+    private void sauvegarderTout(List<Progress> donnees) {
+        try (Writer redacteur = Files.newBufferedWriter(fichierProgression, StandardCharsets.UTF_8)) {
+            gson.toJson(donnees, redacteur);
+        } catch (IOException erreur) {
+            throw new IllegalStateException("Erreur d'écriture dans progress.json", erreur);
         }
     }
 }

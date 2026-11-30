@@ -1,111 +1,112 @@
 package fr.eidd.javalearn.view;
 
 import fr.eidd.javalearn.controller.LoginController;
+import fr.eidd.javalearn.controller.NavigationController;
+import fr.eidd.javalearn.service.JsonAuthService;
 
 import javax.swing.*;
 import java.awt.*;
+import java.util.Arrays;
 
 public class RegisterPanel extends JPanel {
 
     private final LoginController controleur;
-    private final JTextField champUtilisateur;
+    private final JTextField champNom;
     private final JPasswordField champMotDePasse;
     private final JPasswordField champConfirmation;
     private final JLabel labelErreur;
 
+    public RegisterPanel(NavigationController navigation) {
+        this(new LoginController(new JsonAuthService(), navigation));
+    }
+
     public RegisterPanel(LoginController controleur) {
         this.controleur = controleur;
-        this.champUtilisateur = new JTextField(20);
+        this.champNom = new JTextField(20);
         this.champMotDePasse = new JPasswordField(20);
         this.champConfirmation = new JPasswordField(20);
-        this.labelErreur = new JLabel(" ", SwingConstants.CENTER);
-
+        this.labelErreur = new JLabel(" ");
         initialiserInterface();
     }
 
     private void initialiserInterface() {
         setLayout(new GridBagLayout());
+        setBorder(BorderFactory.createEmptyBorder(24, 24, 24, 24));
 
-        JPanel panneauFormulaire = new JPanel(new GridBagLayout());
-        panneauFormulaire.setBorder(BorderFactory.createEmptyBorder(24, 32, 24, 32));
+        var contraintes = new GridBagConstraints();
+        contraintes.insets = new Insets(8, 8, 8, 8);
+        contraintes.fill = GridBagConstraints.HORIZONTAL;
 
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(8, 6, 8, 6);
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.gridx = 0;
-        gbc.gridwidth = 2;
+        var labelTitre = new JLabel("Inscription à JavaLearn", SwingConstants.CENTER);
+        labelTitre.setFont(labelTitre.getFont().deriveFont(Font.BOLD, 22f));
+        contraintes.gridx = 0;
+        contraintes.gridy = 0;
+        contraintes.gridwidth = 2;
+        add(labelTitre, contraintes);
 
-        JLabel labelTitre = new JLabel("Créer un compte", SwingConstants.CENTER);
-        labelTitre.setFont(labelTitre.getFont().deriveFont(Font.BOLD, 24f));
-        gbc.gridy = 0;
-        panneauFormulaire.add(labelTitre, gbc);
+        contraintes.gridwidth = 1;
+        contraintes.gridy = 1;
+        contraintes.gridx = 0;
+        add(new JLabel("Nom d'utilisateur :"), contraintes);
 
-        gbc.gridwidth = 1;
-        gbc.gridy = 1;
-        gbc.gridx = 0;
-        panneauFormulaire.add(new JLabel("Nom d'utilisateur"), gbc);
+        contraintes.gridx = 1;
+        add(champNom, contraintes);
 
-        gbc.gridx = 1;
-        panneauFormulaire.add(champUtilisateur, gbc);
+        contraintes.gridy = 2;
+        contraintes.gridx = 0;
+        add(new JLabel("Mot de passe :"), contraintes);
 
-        gbc.gridy = 2;
-        gbc.gridx = 0;
-        panneauFormulaire.add(new JLabel("Mot de passe"), gbc);
+        contraintes.gridx = 1;
+        add(champMotDePasse, contraintes);
 
-        gbc.gridx = 1;
-        panneauFormulaire.add(champMotDePasse, gbc);
+        contraintes.gridy = 3;
+        contraintes.gridx = 0;
+        add(new JLabel("Confirmer le mot de passe :"), contraintes);
 
-        gbc.gridy = 3;
-        gbc.gridx = 0;
-        panneauFormulaire.add(new JLabel("Confirmer le mot de passe"), gbc);
+        contraintes.gridx = 1;
+        add(champConfirmation, contraintes);
 
-        gbc.gridx = 1;
-        panneauFormulaire.add(champConfirmation, gbc);
+        labelErreur.setForeground(new Color(180, 35, 35));
+        contraintes.gridy = 4;
+        contraintes.gridx = 0;
+        contraintes.gridwidth = 2;
+        add(labelErreur, contraintes);
 
-        labelErreur.setForeground(new Color(200, 40, 40));
-        gbc.gridy = 4;
-        gbc.gridx = 0;
-        gbc.gridwidth = 2;
-        panneauFormulaire.add(labelErreur, gbc);
+        var boutonValider = new JButton("S'inscrire");
+        boutonValider.addActionListener(evenement -> traiterInscription());
+        contraintes.gridy = 5;
+        add(boutonValider, contraintes);
 
-        JButton boutonInscription = new JButton("S'inscrire");
-        gbc.gridy = 5;
-        panneauFormulaire.add(boutonInscription, gbc);
-
-        JButton boutonRetour = new JButton("← Retour à la connexion");
-        gbc.gridy = 6;
-        panneauFormulaire.add(boutonRetour, gbc);
-
-        boutonInscription.addActionListener(e -> tenterInscription());
-        champConfirmation.addActionListener(e -> tenterInscription());
-        boutonRetour.addActionListener(e -> {
-            reinitialiserChamps();
+        var boutonRetour = new JButton("Déjà un compte ? Se connecter");
+        boutonRetour.addActionListener(evenement -> {
+            labelErreur.setText(" ");
             controleur.allerVersConnexion();
         });
-
-        add(panneauFormulaire);
+        contraintes.gridy = 6;
+        add(boutonRetour, contraintes);
     }
 
-    private void tenterInscription() {
-        labelErreur.setText(" ");
+    private void traiterInscription() {
+        var motDePasse = champMotDePasse.getPassword();
+        var confirmation = champConfirmation.getPassword();
         try {
-            controleur.register(
-                    champUtilisateur.getText(),
-                    champMotDePasse.getPassword(),
-                    champConfirmation.getPassword()
-            );
-            reinitialiserChamps();
-        } catch (IllegalArgumentException ex) {
-            labelErreur.setText(ex.getMessage());
+            if (!Arrays.equals(motDePasse, confirmation)) {
+                labelErreur.setText("Les deux mots de passe ne correspondent pas.");
+                return;
+            }
+
+            var messageErreur = controleur.inscrire(champNom.getText(), motDePasse);
+            if (messageErreur.isPresent()) {
+                labelErreur.setText(messageErreur.get());
+            } else {
+                labelErreur.setText(" ");
+                champNom.setText("");
+            }
+        } finally {
+            Arrays.fill(motDePasse, '\0');
+            Arrays.fill(confirmation, '\0');
             champMotDePasse.setText("");
             champConfirmation.setText("");
         }
-    }
-
-    private void reinitialiserChamps() {
-        champUtilisateur.setText("");
-        champMotDePasse.setText("");
-        champConfirmation.setText("");
-        labelErreur.setText(" ");
     }
 }

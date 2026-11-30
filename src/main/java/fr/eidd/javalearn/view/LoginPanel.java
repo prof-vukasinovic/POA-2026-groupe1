@@ -1,104 +1,94 @@
 package fr.eidd.javalearn.view;
 
 import fr.eidd.javalearn.controller.LoginController;
+import fr.eidd.javalearn.controller.NavigationController;
 
 import javax.swing.*;
 import java.awt.*;
+import java.util.Arrays;
 
 public class LoginPanel extends JPanel {
 
     private final LoginController controleur;
-    private final JTextField champUtilisateur;
+    private final JTextField champNom;
     private final JPasswordField champMotDePasse;
     private final JLabel labelErreur;
 
+    public LoginPanel(LoginController controleur, NavigationController navigation) {
+        this(controleur);
+    }
+
     public LoginPanel(LoginController controleur) {
         this.controleur = controleur;
-        this.champUtilisateur = new JTextField(20);
+        this.champNom = new JTextField(20);
         this.champMotDePasse = new JPasswordField(20);
         this.labelErreur = new JLabel(" ");
-
         initialiserInterface();
     }
 
     private void initialiserInterface() {
         setLayout(new GridBagLayout());
+        setBorder(BorderFactory.createEmptyBorder(24, 24, 24, 24));
 
-        JPanel panneauFormulaire = new JPanel(new GridBagLayout());
-        panneauFormulaire.setBorder(BorderFactory.createEmptyBorder(24, 32, 24, 32));
+        var contraintes = new GridBagConstraints();
+        contraintes.insets = new Insets(8, 8, 8, 8);
+        contraintes.fill = GridBagConstraints.HORIZONTAL;
 
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(8, 6, 8, 6);
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.gridx = 0;
-        gbc.gridwidth = 2;
+        var labelTitre = new JLabel("Connexion à JavaLearn", SwingConstants.CENTER);
+        labelTitre.setFont(labelTitre.getFont().deriveFont(Font.BOLD, 22f));
+        contraintes.gridx = 0;
+        contraintes.gridy = 0;
+        contraintes.gridwidth = 2;
+        add(labelTitre, contraintes);
 
-        JLabel labelTitre = new JLabel("JavaLearn", SwingConstants.CENTER);
-        labelTitre.setFont(labelTitre.getFont().deriveFont(Font.BOLD, 26f));
-        gbc.gridy = 0;
-        panneauFormulaire.add(labelTitre, gbc);
+        contraintes.gridwidth = 1;
+        contraintes.gridy = 1;
+        contraintes.gridx = 0;
+        add(new JLabel("Nom d'utilisateur :"), contraintes);
 
-        JLabel labelSousTitre = new JLabel("Connexion à votre espace", SwingConstants.CENTER);
-        gbc.gridy = 1;
-        panneauFormulaire.add(labelSousTitre, gbc);
+        contraintes.gridx = 1;
+        add(champNom, contraintes);
 
-        gbc.gridwidth = 1;
-        gbc.gridy = 2;
-        gbc.gridx = 0;
-        panneauFormulaire.add(new JLabel("Nom d'utilisateur"), gbc);
+        contraintes.gridy = 2;
+        contraintes.gridx = 0;
+        add(new JLabel("Mot de passe :"), contraintes);
 
-        gbc.gridx = 1;
-        panneauFormulaire.add(champUtilisateur, gbc);
+        contraintes.gridx = 1;
+        add(champMotDePasse, contraintes);
 
-        gbc.gridy = 3;
-        gbc.gridx = 0;
-        panneauFormulaire.add(new JLabel("Mot de passe"), gbc);
+        labelErreur.setForeground(new Color(180, 35, 35));
+        contraintes.gridy = 3;
+        contraintes.gridx = 0;
+        contraintes.gridwidth = 2;
+        add(labelErreur, contraintes);
 
-        gbc.gridx = 1;
-        panneauFormulaire.add(champMotDePasse, gbc);
+        var boutonConnexion = new JButton("Se connecter");
+        boutonConnexion.addActionListener(evenement -> traiterConnexion());
+        contraintes.gridy = 4;
+        add(boutonConnexion, contraintes);
 
-        labelErreur.setForeground(new Color(200, 40, 40));
-        labelErreur.setHorizontalAlignment(SwingConstants.CENTER);
-        gbc.gridy = 4;
-        gbc.gridx = 0;
-        gbc.gridwidth = 2;
-        panneauFormulaire.add(labelErreur, gbc);
-
-        JButton boutonConnexion = new JButton("Se connecter");
-        gbc.gridy = 5;
-        panneauFormulaire.add(boutonConnexion, gbc);
-
-        JButton boutonInscription = new JButton("Créer un compte");
-        gbc.gridy = 6;
-        panneauFormulaire.add(boutonInscription, gbc);
-
-        boutonConnexion.addActionListener(e -> tenterConnexion());
-        champMotDePasse.addActionListener(e -> tenterConnexion());
-        boutonInscription.addActionListener(e -> {
-            reinitialiserChamps();
+        var boutonInscription = new JButton("Créer un compte");
+        boutonInscription.addActionListener(evenement -> {
+            labelErreur.setText(" ");
             controleur.allerVersInscription();
         });
-
-        add(panneauFormulaire);
+        contraintes.gridy = 5;
+        add(boutonInscription, contraintes);
     }
 
-    private void tenterConnexion() {
-        labelErreur.setText(" ");
-        String nomUtilisateur = champUtilisateur.getText();
-        char[] motDePasse = champMotDePasse.getPassword();
-
+    private void traiterConnexion() {
+        var motDePasse = champMotDePasse.getPassword();
         try {
-            controleur.login(nomUtilisateur, motDePasse);
-            reinitialiserChamps();
-        } catch (IllegalArgumentException ex) {
-            labelErreur.setText(ex.getMessage());
+            var reussi = controleur.seConnecter(champNom.getText(), motDePasse);
+            if (reussi) {
+                labelErreur.setText(" ");
+                champNom.setText("");
+            } else {
+                labelErreur.setText("Identifiants incorrects.");
+            }
+        } finally {
+            Arrays.fill(motDePasse, '\0');
             champMotDePasse.setText("");
         }
-    }
-
-    private void reinitialiserChamps() {
-        champUtilisateur.setText("");
-        champMotDePasse.setText("");
-        labelErreur.setText(" ");
     }
 }

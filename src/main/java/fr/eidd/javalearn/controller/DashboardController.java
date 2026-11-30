@@ -1,7 +1,6 @@
 package fr.eidd.javalearn.controller;
 
 import fr.eidd.javalearn.model.Chapter;
-import fr.eidd.javalearn.model.User;
 import fr.eidd.javalearn.service.ChapterLoader;
 import fr.eidd.javalearn.service.ProgressService;
 import fr.eidd.javalearn.service.Session;
@@ -26,8 +25,8 @@ public class DashboardController {
     }
 
     public String getNomUtilisateur() {
-        User utilisateur = Session.get().getCurrentUser();
-        return utilisateur != null ? utilisateur.nom() : "Invité";
+        var utilisateur = Session.get().getCurrentUser();
+        return utilisateur != null ? utilisateur.getNom() : "Invité";
     }
 
     public List<Chapter> getChapitres() {
@@ -35,27 +34,31 @@ public class DashboardController {
     }
 
     public double getProgressionChapitre(String idChapitre) {
-        User utilisateur = Session.get().getCurrentUser();
-        if (utilisateur == null) {
+        var utilisateur = Session.get().getCurrentUser();
+        if (utilisateur == null || serviceProgression == null) {
             return 0.0;
         }
         return serviceProgression.completion(utilisateur.getId(), idChapitre);
     }
 
     public List<String> getExercicesARevoir() {
-        User utilisateur = Session.get().getCurrentUser();
-        if (utilisateur == null) {
+        var utilisateur = Session.get().getCurrentUser();
+        if (utilisateur == null || serviceProgression == null) {
             return List.of();
         }
         return serviceProgression.toReview(utilisateur.getId());
     }
 
     public void allerVersChapitres() {
-        controleurNavigation.show(Screen.CHAPTERS);
+        if (controleurNavigation != null) {
+            controleurNavigation.show(Screen.CHAPTERS);
+        }
     }
 
     public void deconnexion() {
         Session.get().setCurrentUser(null);
-        controleurNavigation.show(Screen.LOGIN);
+        if (controleurNavigation != null) {
+            controleurNavigation.show(Screen.LOGIN);
+        }
     }
 }
