@@ -2,21 +2,30 @@ package fr.eidd.javalearn.service;
 
 import fr.eidd.javalearn.model.User;
 
-/** Utilisateur connecte, accessible partout. Pattern Singleton. (P3) */
-public final class Session {
+public class Session {
 
-    private static final Session INSTANCE = new Session();
+    private static Session instance;
+    private User utilisateurActuel;
 
-    private User currentUser;
-
-    private Session() { }
-
-    public static Session get() {
-        return INSTANCE;
+    private Session() {
     }
 
-    public User getCurrentUser() { return currentUser; }
-    public void setCurrentUser(User user) { this.currentUser = user; }
-    public boolean isLoggedIn() { return currentUser != null; }
-    public void logout() { currentUser = null; }
+    public static Session get() {
+        if (instance == null) {
+            instance = new Session();
+        }
+        return instance;
+    }
+
+    public User getCurrentUser() {
+        return utilisateurActuel;
+    }
+
+    public void setCurrentUser(User utilisateurActuel) {
+        this.utilisateurActuel = utilisateurActuel;
+    }
+
+    public boolean isLoggedIn() {
+        return this.utilisateurActuel != null;
+    }
 }

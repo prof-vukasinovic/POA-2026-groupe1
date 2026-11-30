@@ -1,14 +1,9 @@
 package fr.eidd.javalearn.service;
 
+import fr.eidd.javalearn.model.User;
 import java.util.Optional;
 
-import fr.eidd.javalearn.model.User;
-
-/** Gestion des comptes (P3). char[] pour pouvoir effacer le mot de passe apres usage. */
 public interface AuthService {
-
-    /** @throws IllegalArgumentException si le nom est deja pris */
-    User register(String username, char[] password);
-
-    Optional<User> login(String username, char[] password);
+    User register(String nomUtilisateur, char[] motDePasse);
+    Optional<User> login(String nomUtilisateur, char[] motDePasse);
 }
