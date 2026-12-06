@@ -9,36 +9,43 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 
 import fr.eidd.javalearn.model.Exercise;
-import fr.eidd.javalearn.model.ExerciseType;
 import fr.eidd.javalearn.model.exercise.FillBlankExercise;
 import fr.eidd.javalearn.model.exercise.FixBugExercise;
 import fr.eidd.javalearn.model.exercise.McqExercise;
 import fr.eidd.javalearn.model.exercise.WriteCodeExercise;
 
 /**
- * Pattern Factory (P1) : Gson ne sait pas instancier la classe abstraite Exercise.
- * On lit le champ "type" et on cree la bonne sous-classe.
+ * Pattern Factory (P1).
+ * Gson ne sait pas creer un objet Exercise car la classe est abstraite.
+ * On lit donc le champ "type" du JSON et on demande a Gson de creer
+ * la bonne sous-classe.
  */
 public class ExerciseDeserializer implements JsonDeserializer<Exercise> {
 
     @Override
     public Exercise deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) {
         JsonObject obj = json.getAsJsonObject();
-        if (!obj.has("type")) {
+
+        // 1. Le champ "type" est obligatoire
+        if (!obj.has("type") || obj.get("type").isJsonNull()) {
             throw new JsonParseException("Exercice sans champ type : " + obj);
         }
-        ExerciseType type;
-        try {
-            type = ExerciseType.valueOf(obj.get("type").getAsString());
-        } catch (IllegalArgumentException e) {
-            throw new JsonParseException("Type d'exercice inconnu : " + obj.get("type"), e);
+        String type = obj.get("type").getAsString();
+
+        // 2. Selon le type, on cree la bonne sous-classe.
+        //    McqExercise.class veut dire "la classe McqExercise" : c'est ce que
+        //    Gson attend pour savoir quel objet fabriquer (comme gson.fromJson(json, Chapter.class)).
+        switch (type) {
+            case "MCQ":
+                return context.deserialize(obj, McqExercise.class);
+            case "FILL_BLANK":
+                return context.deserialize(obj, FillBlankExercise.class);
+            case "FIX_BUG":
+                return context.deserialize(obj, FixBugExercise.class);
+            case "WRITE_CODE":
+                return context.deserialize(obj, WriteCodeExercise.class);
+            default:
+                throw new JsonParseException("Type d'exercice inconnu : " + type);
         }
-        Class<? extends Exercise> target = switch (type) {
-            case MCQ -> McqExercise.class;
-            case FILL_BLANK -> FillBlankExercise.class;
-            case FIX_BUG -> FixBugExercise.class;
-            case WRITE_CODE -> WriteCodeExercise.class;
-        };
-        return context.deserialize(obj, target);
     }
 }

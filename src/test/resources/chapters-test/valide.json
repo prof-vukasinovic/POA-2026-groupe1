@@ -1,0 +1,8 @@
+{
+  "id": "t1",
+  "title": "Chapitre de test",
+  "lesson": "Lecon de test",
+  "exercises": [
+    { "id": "t1-1", "type": "MCQ", "question": "?", "choices": ["a", "b"], "answer": 0, "explanation": "a" }
+  ]
+}
