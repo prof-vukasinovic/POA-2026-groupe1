@@ -17,9 +17,11 @@ import fr.eidd.javalearn.model.Chapter;
 import fr.eidd.javalearn.model.Exercise;
 import fr.eidd.javalearn.model.ExerciseType;
 import fr.eidd.javalearn.model.Feedback;
+import fr.eidd.javalearn.model.User;
 import fr.eidd.javalearn.model.exercise.McqExercise;
 import fr.eidd.javalearn.service.ProgressListener;
 import fr.eidd.javalearn.service.ProgressService;
+import fr.eidd.javalearn.service.Session;
 
 class ExerciseControllerTest {
 
@@ -139,6 +141,51 @@ class ExerciseControllerTest {
         controller.startChapter(chapterWith(code));
         controller.record(new Feedback(true, "Bonne reponse", ""));
         assertEquals(1, controller.getCorrectCount());
+    }
+
+    /** Faux service qui retient chaque enregistrement. */
+    static class RecordingProgress extends NoProgress {
+        final List<String> records = new ArrayList<>();
+        @Override
+        public void record(String u, String c, String e, boolean ok) {
+            records.add(u + "/" + c + "/" + e + "/" + ok);
+        }
+    }
+
+    @Test
+    void progressionEnregistreePourChaqueExerciceSiConnecte() {
+        RecordingProgress progress = new RecordingProgress();
+        ExerciseController ctrl = new ExerciseController(progress);
+        ctrl.registerView(ExerciseType.MCQ, mcqView);
+        ctrl.registerView(ExerciseType.FILL_BLANK, fillView);
+
+        User user = new User("u1", "ismail", "hash", "sel");
+        Session.get().setCurrentUser(user);
+        try {
+            ctrl.startChapter(chapterWith(qcm, trous));
+            ctrl.submit("1");      // bon
+            ctrl.next();
+            ctrl.submit("faux");   // mauvais
+
+            assertEquals(List.of(
+                    "u1/null/q1/true",
+                    "u1/null/t1/false"), progress.records);
+        } finally {
+            Session.get().logout();   // ne pas polluer les autres tests
+        }
+    }
+
+    @Test
+    void progressionPasEnregistreeSiPersonneNestConnecte() {
+        RecordingProgress progress = new RecordingProgress();
+        ExerciseController ctrl = new ExerciseController(progress);
+        ctrl.registerView(ExerciseType.MCQ, mcqView);
+        Session.get().logout();
+
+        ctrl.startChapter(chapterWith(qcm));
+        ctrl.submit("1");
+
+        assertTrue(progress.records.isEmpty());
     }
 
     @Test
