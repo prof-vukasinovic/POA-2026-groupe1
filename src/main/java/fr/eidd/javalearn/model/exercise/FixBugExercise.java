@@ -11,13 +11,23 @@ public class FixBugExercise extends Exercise {
     private String code;
     private String expectedOutput;
     private String hint;
+    
+    @Override
+    protected String normalize (String answer) {
+    	
+    	return normalizeOutput(answer)	;
+    }
 
     @Override
     protected boolean isCorrect(String normalizedOutput) {
-        // TODO P4 : normaliser les sauts de ligne si besoin
-        return expectedOutput != null && expectedOutput.trim().equals(normalizedOutput);
+    	
+        
+        return expectedOutput != null && normalizeOutput(expectedOutput).equals(normalizedOutput);
     }
-
+    private static String normalizeOutput(String text) {
+        return text.replaceAll("\\s+", " ").trim();
+    }
+    
     public String getCode() { return code; }
     public String getExpectedOutput() { return expectedOutput; }
     public String getHint() { return hint; }
