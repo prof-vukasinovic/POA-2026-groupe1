@@ -17,9 +17,7 @@ import javax.swing.JRadioButton;
 import fr.eidd.javalearn.controller.ExerciseController;
 import fr.eidd.javalearn.controller.ExerciseView;
 import fr.eidd.javalearn.controller.NavigationController;
-import fr.eidd.javalearn.model.Chapter;
 import fr.eidd.javalearn.model.Exercise;
-import fr.eidd.javalearn.model.ExerciseType;
 import fr.eidd.javalearn.model.Feedback;
 import fr.eidd.javalearn.model.exercise.McqExercise;
 import fr.eidd.javalearn.view.Screen;
@@ -54,25 +52,6 @@ public class McqPanel extends JPanel implements ExerciseView {
         add(question, BorderLayout.NORTH);
         add(choicesPanel, BorderLayout.CENTER);
         add(buttons, BorderLayout.SOUTH);
-    }
-
-    /**
-     * TEMPORAIRE : garde LessonPanel/MainFrame (P2) fonctionnels tant qu'ils ne sont
-     * pas rebranches sur exerciseController.startChapter(chapter). A supprimer ensuite.
-     */
-    @Deprecated
-    public void startChapter(Chapter chapter) {
-        controller.registerView(ExerciseType.MCQ, this);
-        controller.setOnFinished(this::showEnd);
-        controller.startChapter(chapter);
-    }
-
-    private void showEnd() {
-        choicesPanel.removeAll();
-        question.setText("Fin des exercices : " + controller.getCorrectCount()
-                + "/" + controller.getTotal() + " bonne(s) reponse(s)");
-        choicesPanel.revalidate();
-        choicesPanel.repaint();
     }
 
     @Override
