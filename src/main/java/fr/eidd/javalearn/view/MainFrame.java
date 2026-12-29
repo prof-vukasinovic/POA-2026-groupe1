@@ -15,6 +15,7 @@ import fr.eidd.javalearn.service.ChapterLoader;
 import fr.eidd.javalearn.service.CodeRunner;
 import fr.eidd.javalearn.service.ProgressService;
 import fr.eidd.javalearn.view.exercise.McqPanel;
+import fr.eidd.javalearn.view.exercise.FillBlankPanel;
 
 /**
  * Fenetre principale (P2). SEUL P2 modifie ce fichier
@@ -30,6 +31,7 @@ public class MainFrame extends JFrame {
         ExerciseController exerciseController = new ExerciseController(progressService);
 
         McqPanel mcqPanel = new McqPanel(exerciseController, navigation);
+        FillBlankPanel fillBlankPanel = new FillBlankPanel(exerciseController, navigation);
         LessonPanel lessonPanel = new LessonPanel(navigation, exerciseController);
         DashboardPanel dashboardPanel = new DashboardPanel();
         progressService.addListener(dashboardPanel);
@@ -39,7 +41,9 @@ public class MainFrame extends JFrame {
         JPanel exerciseContainer = new JPanel(exerciseCards);
         exerciseContainer.add(mcqPanel, ExerciseType.MCQ.name());
         exerciseController.registerView(ExerciseType.MCQ, mcqPanel);
-        // FILL_BLANK : à ajouter avec FillBlankPanel. FIX_BUG / WRITE_CODE : quand P4 livre.
+        exerciseContainer.add(fillBlankPanel, ExerciseType.FILL_BLANK.name());
+        exerciseController.registerView(ExerciseType.FILL_BLANK, fillBlankPanel);
+        // FIX_BUG / WRITE_CODE : quand P4 livre.
 
         exerciseController.setOnShowType(type -> {
             exerciseCards.show(exerciseContainer, type.name());
