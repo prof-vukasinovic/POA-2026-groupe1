@@ -12,11 +12,10 @@ import fr.eidd.javalearn.service.ProgressService;
 import fr.eidd.javalearn.view.exercise.McqPanel;
 
 /**
- * Fenetre principale (P2). SEUL P2 modifie ce fichier : les autres livrent un JPanel
- * et P2 l'enregistre ici. Ca evite les conflits Git.
+ * Fenetre principale (P2). SEUL P2 modifie ce fichier
  */
 public class MainFrame extends JFrame {
-
+//reçoit les 4 services de App = injection de dépendances
     public MainFrame(ChapterLoader chapterLoader, AuthService authService,
                      ProgressService progressService, CodeRunner codeRunner) {
         super("JavaLearn");
