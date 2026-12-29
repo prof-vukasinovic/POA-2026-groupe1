@@ -41,6 +41,29 @@
       "starterCode": "public class Main {\n    public static void main(String[] args) {\n        \n    }\n}",
       "expectedOutput": "20",
       "explanation": "int age = 20; puis System.out.println(age);"
+    },
+    {
+      "id": "ch1-6",
+      "type": "MCQ",
+      "question": "Lequel de ces noms de variable est interdit en Java ?",
+      "choices": ["age", "_total", "2nom", "prixTTC"],
+      "answer": 2,
+      "explanation": "Un nom de variable ne peut pas commencer par un chiffre : 2nom est refuse par le compilateur."
+    },
+    {
+      "id": "ch1-7",
+      "type": "MCQ",
+      "question": "Que se passe-t-il avec : int n = \"12\"; ?",
+      "choices": ["n vaut 12", "n vaut 0", "Erreur de compilation", "n vaut \"12\""],
+      "answer": 2,
+      "explanation": "\"12\" est un String : on ne peut pas ranger une valeur d'un autre type dans un int."
+    },
+    {
+      "id": "ch1-8",
+      "type": "FILL_BLANK",
+      "code": "___ estMajeur = true;",
+      "answers": ["boolean"],
+      "explanation": "true et false sont des valeurs de type boolean."
     }
   ]
 }
