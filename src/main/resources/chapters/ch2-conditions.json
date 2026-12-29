@@ -1,0 +1,53 @@
+{
+  "id": "ch2",
+  "title": "Les conditions",
+  "lesson": "Une condition permet à un programme de choisir quoi faire selon la situation.\n\nLe mot-clé if exécute un bloc seulement si la condition est vraie :\n\nif (age >= 18) {\n    System.out.println(\"Majeur\");\n} else if (age >= 12) {\n    System.out.println(\"Adolescent\");\n} else {\n    System.out.println(\"Enfant\");\n}\n\nJava teste les conditions de haut en bas et n'exécute que le premier bloc dont la condition est vraie. Le bloc else, facultatif, s'exécute si aucune condition n'est vraie.\n\nOpérateurs de comparaison : == (égal), != (différent), <, <=, >, >=. Attention : = sert à affecter une valeur, jamais à comparer.\n\nOpérateurs logiques : && (et), || (ou), ! (non). Exemple : if (note >= 10 && note <= 20).\n\nPour les String, on compare le contenu avec equals et non avec == : if (mot.equals(\"java\")). Le == compare les références, pas le texte.",
+  "exercises": [
+    {
+      "id": "ch2-1",
+      "type": "MCQ",
+      "question": "Qu'affiche ce code ?  int x = 7;  if (x > 10) { A } else if (x > 5) { B } else { C }",
+      "choices": ["A", "B", "C"],
+      "answer": 1,
+      "explanation": "x > 10 est faux, x > 5 est vrai : le bloc B s'exécute, et le else est ignoré."
+    },
+    {
+      "id": "ch2-2",
+      "type": "MCQ",
+      "question": "Comment comparer correctement le contenu de deux String a et b ?",
+      "choices": ["a == b", "a.equals(b)", "a = b"],
+      "answer": 1,
+      "explanation": "equals compare le texte. == compare les références (les adresses en mémoire) et = affecte une valeur."
+    },
+    {
+      "id": "ch2-3",
+      "type": "FILL_BLANK",
+      "code": "// Afficher Majeur à partir de 18 ans (18 inclus)\nif (age ___ 18) {\n    System.out.println(\"Majeur\");\n}",
+      "answers": [">="],
+      "explanation": "L'âge 18 doit être accepté, donc >= et non >."
+    },
+    {
+      "id": "ch2-4",
+      "type": "FILL_BLANK",
+      "code": "// Note valide : entre 10 et 20 inclus\nif (note >= 10 ___ note <= 20) {\n    System.out.println(\"Valide\");\n}",
+      "answers": ["&&"],
+      "explanation": "Les deux conditions doivent être vraies en même temps : c'est le ET logique, &&."
+    },
+    {
+      "id": "ch2-5",
+      "type": "FIX_BUG",
+      "code": "public class Main {\n    public static void main(String[] args) {\n        int x = 5;\n        if (x = 5) {\n            System.out.println(\"Cinq\");\n        }\n    }\n}",
+      "expectedOutput": "Cinq",
+      "hint": "Regarde le signe dans la condition : veut-on affecter ou comparer ?",
+      "explanation": "x = 5 affecte une valeur et ne compile pas dans un if. Pour comparer, on écrit x == 5."
+    },
+    {
+      "id": "ch2-6",
+      "type": "WRITE_CODE",
+      "statement": "Avec int n = 7;, affiche impair si n est impair, sinon pair. Utilise un if/else et l'opérateur %.",
+      "starterCode": "public class Main {\n    public static void main(String[] args) {\n        int n = 7;\n        // ton code ici\n    }\n}",
+      "expectedOutput": "impair",
+      "explanation": "n % 2 donne le reste de la division par 2 : 0 pour un nombre pair, 1 pour un nombre impair."
+    }
+  ]
+}
