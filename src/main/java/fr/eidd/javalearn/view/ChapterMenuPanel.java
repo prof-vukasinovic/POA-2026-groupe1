@@ -17,13 +17,11 @@ import javax.swing.DefaultListCellRenderer;
 
 import fr.eidd.javalearn.controller.NavigationController;
 import fr.eidd.javalearn.model.Chapter;
-import fr.eidd.javalearn.view.exercise.McqPanel;
 
 /** Liste des chapitres. (P2) */
 public class ChapterMenuPanel extends JPanel {
 
-    public ChapterMenuPanel(List<Chapter> chapters, LessonPanel lessonPanel,
-                            McqPanel mcqPanel, NavigationController navigation) {
+    public ChapterMenuPanel(List<Chapter> chapters, LessonPanel lessonPanel, NavigationController navigation) {
         super(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
@@ -49,7 +47,7 @@ public class ChapterMenuPanel extends JPanel {
         lesson.addActionListener(e -> {
             Chapter c = list.getSelectedValue();
             if (c != null) {
-                lessonPanel.showChapter(c, mcqPanel);
+                lessonPanel.showChapter(c);
                 navigation.show(Screen.LESSON);
             }
         });
