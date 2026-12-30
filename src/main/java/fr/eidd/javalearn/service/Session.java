@@ -28,4 +28,8 @@ public class Session {
     public boolean isLoggedIn() {
         return this.utilisateurActuel != null;
     }
+
+    public void logout() {
+        this.utilisateurActuel = null;
+    }
 }
