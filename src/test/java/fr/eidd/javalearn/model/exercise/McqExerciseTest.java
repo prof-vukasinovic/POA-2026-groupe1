@@ -4,12 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Arrays;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
-
-import com.google.gson.Gson;
 
 import fr.eidd.javalearn.model.Feedback;
 
@@ -17,33 +15,56 @@ class McqExerciseTest {
 
     private McqExercise exercise;
 
+    /** Execute avant CHAQUE test : on repart d'un QCM neuf. Bonne reponse = index 1 ("b"). */
     @BeforeEach
     void setUp() {
-        String json = "{\"id\":\"t-1\",\"type\":\"MCQ\",\"question\":\"?\","
-                + "\"choices\":[\"a\",\"b\",\"c\"],\"answer\":1,\"explanation\":\"car b\"}";
-        exercise = new Gson().fromJson(json, McqExercise.class);
+        exercise = new McqExercise("t-1", "Question ?", Arrays.asList("a", "b", "c"), 1, "car b");
     }
 
     @Test
     void bonneReponse() {
-        Feedback fb = exercise.check("1");
-        assertTrue(fb.correct());
-        assertEquals("car b", fb.explanation());
+        Feedback feedback = exercise.check("1");
+        assertTrue(feedback.correct());
+        assertEquals("Bonne reponse", feedback.message());
+        assertEquals("car b", feedback.explanation());
     }
 
     @Test
-    void espacesIgnores() {
-        assertTrue(exercise.check("  1 ").correct());
+    void mauvaiseReponse() {
+        Feedback feedback = exercise.check("0");
+        assertFalse(feedback.correct());
+        assertEquals("Pas tout a fait", feedback.message());
     }
 
-    @ParameterizedTest
-    @ValueSource(strings = {"0", "2", "abc", "", "   "})
-    void mauvaisesReponses(String answer) {
-        assertFalse(exercise.check(answer).correct());
+    @Test
+    void autreMauvaiseReponse() {
+        assertFalse(exercise.check("2").correct());
+    }
+
+    @Test
+    void reponseVide() {
+        Feedback feedback = exercise.check("");
+        assertFalse(feedback.correct());
+        assertEquals("Reponse vide", feedback.message());
+    }
+
+    @Test
+    void reponseAvecSeulementDesEspaces() {
+        assertFalse(exercise.check("   ").correct());
     }
 
     @Test
     void reponseNulle() {
         assertFalse(exercise.check(null).correct());
+    }
+
+    @Test
+    void reponseNonNumerique() {
+        assertFalse(exercise.check("abc").correct());
+    }
+
+    @Test
+    void espacesAutourDeLaReponseIgnores() {
+        assertTrue(exercise.check("  1 ").correct());
     }
 }
