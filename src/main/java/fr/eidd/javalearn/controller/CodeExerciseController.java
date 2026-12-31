@@ -2,33 +2,41 @@ package fr.eidd.javalearn.controller;
 
 import java.time.Duration;
 
+import fr.eidd.javalearn.model.Chapter;
 import fr.eidd.javalearn.model.Exercise;
 import fr.eidd.javalearn.model.Feedback;
 import fr.eidd.javalearn.service.CodeRunner;
 import fr.eidd.javalearn.service.RunResult;
 
-/**
- * Exercices de code (P4) : lance CodeRunner puis passe la sortie a check().
- * A appeler depuis un SwingWorker, jamais sur l'EDT (l'interface gelerait).
- */
+/** Execute le code de l'eleve puis fait corriger sa sortie. (P4) */
 public class CodeExerciseController {
 
     private static final Duration TIMEOUT = Duration.ofSeconds(3);
 
-    private final CodeRunner codeRunner;
+    private final CodeRunner runner;
+    private final ExerciseController exerciseController;
 
-    public CodeExerciseController(CodeRunner codeRunner) {
-        this.codeRunner = codeRunner;
+    public CodeExerciseController(CodeRunner runner, ExerciseController exerciseController) {
+        this.runner = runner;
+        this.exerciseController = exerciseController;
     }
 
-    public Feedback submit(Exercise exercise, String sourceCode) {
-        RunResult result = codeRunner.run(sourceCode, TIMEOUT);
-        if (result.timedOut()) {
-            return new Feedback(false, "Temps depasse (boucle infinie ?)", exercise.getExplanation());
-        }
+    /** ppeler hors de l'EDT (SwingWorker). */
+    public Feedback submit(Chapter chapter, Exercise exercise, String source) {
+        RunResult result = runner.run(source, TIMEOUT);
         if (!result.compiled()) {
-            return new Feedback(false, "Erreur : " + result.stderr(), exercise.getExplanation());
+            return error("Erreur de compilation :\n" + result.stderr());
         }
-        return exercise.check(result.stdout());
+        if (result.timedOut()) {
+            return error("Temps dépassé : boucle infinie ?");
+        }
+        if (!result.stderr().isEmpty()) {
+            return error("Erreur à l'exécution :\n" + result.stderr());
+        }
+        return exerciseController.submit(chapter, exercise, result.stdout());
+    }
+
+    private static Feedback error(String message) {
+        return new Feedback(false, message, "");
     }
 }
