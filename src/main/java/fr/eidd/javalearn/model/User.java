@@ -1,25 +1,52 @@
 package fr.eidd.javalearn.model;
 
-/**
- * Compte utilisateur (P3). On ne stocke JAMAIS le mot de passe en clair :
- * seulement son hash et le sel utilise.
- */
 public class User {
 
     private String id;
-    private String username;
+    private String nom;
     private String passwordHash;
     private String salt;
 
+    public User(String id, String nom) {
+        this(id, nom, null, null);
+    }
+
     public User(String id, String username, String passwordHash, String salt) {
         this.id = id;
-        this.username = username;
+        this.nom = username;
         this.passwordHash = passwordHash;
         this.salt = salt;
     }
 
-    public String getId() { return id; }
-    public String getUsername() { return username; }
-    public String getPasswordHash() { return passwordHash; }
-    public String getSalt() { return salt; }
+    public String getId() {
+        return this.id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
+    }
+
+    public String getNom() {
+        return this.nom;
+    }
+
+    public void setNom(String nom) {
+        this.nom = nom;
+    }
+
+    public String getUsername() {
+        return this.nom;
+    }
+
+    public void setUsername(String username) {
+        this.nom = username;
+    }
+
+    public String getPasswordHash() {
+        return this.passwordHash;
+    }
+
+    public String getSalt() {
+        return this.salt;
+    }
 }
