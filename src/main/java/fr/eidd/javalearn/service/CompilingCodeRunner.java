@@ -27,6 +27,11 @@ public class CompilingCodeRunner implements CodeRunner {
 
     @Override
     public RunResult run(String source, Duration timeout) {
+    	
+    	if (source == null || source.isBlank()) {
+    	    return failure("Aucun code a executer");
+    	}
+    	
         JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
         if (compiler == null) {
             return failure("Compilateur introuvable : lancez l'application avec un JDK, pas un JRE.");
