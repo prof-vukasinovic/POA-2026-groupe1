@@ -2,27 +2,28 @@ package fr.eidd.javalearn.controller;
 
 import java.time.Duration;
 
-import fr.eidd.javalearn.model.Chapter;
 import fr.eidd.javalearn.model.Exercise;
 import fr.eidd.javalearn.model.Feedback;
 import fr.eidd.javalearn.service.CodeRunner;
 import fr.eidd.javalearn.service.RunResult;
 
-/** Execute le code de l'eleve puis fait corriger sa sortie. (P4) */
+/**
+ * Execute le code de l'eleve puis fait corriger sa sortie. (P4)
+ * Ne touche pas a la progression : CodeEditorPanel appelle
+ * ExerciseController.record(...) sur le thread de l'interface.
+ */
 public class CodeExerciseController {
 
     private static final Duration TIMEOUT = Duration.ofSeconds(3);
 
     private final CodeRunner runner;
-    private final ExerciseController exerciseController;
 
-    public CodeExerciseController(CodeRunner runner, ExerciseController exerciseController) {
+    public CodeExerciseController(CodeRunner runner) {
         this.runner = runner;
-        this.exerciseController = exerciseController;
     }
 
-    /** ppeler hors de l'EDT (SwingWorker). */
-    public Feedback submit(Chapter chapter, Exercise exercise, String source) {
+    /** A appeler hors de l'EDT (SwingWorker). */
+    public Feedback run(Exercise exercise, String source) {
         RunResult result = runner.run(source, TIMEOUT);
         if (!result.compiled()) {
             return error("Erreur de compilation :\n" + result.stderr());
@@ -33,7 +34,7 @@ public class CodeExerciseController {
         if (!result.stderr().isEmpty()) {
             return error("Erreur à l'exécution :\n" + result.stderr());
         }
-        return exerciseController.submit(chapter, exercise, result.stdout());
+        return exercise.check(result.stdout());
     }
 
     private static Feedback error(String message) {

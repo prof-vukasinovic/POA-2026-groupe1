@@ -6,6 +6,7 @@ import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 
+import fr.eidd.javalearn.controller.CodeExerciseController;
 import fr.eidd.javalearn.controller.ExerciseController;
 import fr.eidd.javalearn.controller.LoginController;
 import fr.eidd.javalearn.controller.NavigationController;
@@ -15,6 +16,7 @@ import fr.eidd.javalearn.service.ChapterLoader;
 import fr.eidd.javalearn.service.CodeRunner;
 import fr.eidd.javalearn.service.ProgressService;
 import fr.eidd.javalearn.view.exercise.McqPanel;
+import fr.eidd.javalearn.view.exercise.CodeEditorPanel;
 import fr.eidd.javalearn.view.exercise.FillBlankPanel;
 
 /**
@@ -32,6 +34,8 @@ public class MainFrame extends JFrame {
 
         McqPanel mcqPanel = new McqPanel(exerciseController, navigation);
         FillBlankPanel fillBlankPanel = new FillBlankPanel(exerciseController, navigation);
+        CodeEditorPanel codeEditorPanel = new CodeEditorPanel(
+                new CodeExerciseController(codeRunner), exerciseController, navigation);
         LessonPanel lessonPanel = new LessonPanel(navigation, exerciseController);
         DashboardPanel dashboardPanel = new DashboardPanel();
         progressService.addListener(dashboardPanel);
@@ -43,10 +47,14 @@ public class MainFrame extends JFrame {
         exerciseController.registerView(ExerciseType.MCQ, mcqPanel);
         exerciseContainer.add(fillBlankPanel, ExerciseType.FILL_BLANK.name());
         exerciseController.registerView(ExerciseType.FILL_BLANK, fillBlankPanel);
-        // FIX_BUG / WRITE_CODE : quand P4 livre.
+        // FIX_BUG et WRITE_CODE partagent le meme panneau (une seule carte "CODE")
+        exerciseContainer.add(codeEditorPanel, "CODE");
+        exerciseController.registerView(ExerciseType.FIX_BUG, codeEditorPanel);
+        exerciseController.registerView(ExerciseType.WRITE_CODE, codeEditorPanel);
 
         exerciseController.setOnShowType(type -> {
-            exerciseCards.show(exerciseContainer, type.name());
+            boolean code = type == ExerciseType.FIX_BUG || type == ExerciseType.WRITE_CODE;
+            exerciseCards.show(exerciseContainer, code ? "CODE" : type.name());
             navigation.show(Screen.EXERCISE);
         });
         exerciseController.setOnFinished(() -> {
