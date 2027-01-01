@@ -77,8 +77,8 @@ Chaque chapitre est un fichier JSON dans `src/main/resources/chapters/`. Pour aj
 |---|---|---|
 | `MCQ` | Question à choix multiples | Comparaison avec la bonne réponse |
 | `FILL_BLANK` | Compléter un trou dans du code | Comparaison du texte après nettoyage des espaces en trop. Les majuscules comptent, comme en Java. |
-| `FIX_BUG` | Corriger un programme fourni | Le code est compilé et exécuté, puis sa sortie est comparée à la sortie attendue. |
-| `WRITE_CODE` | Écrire un programme complet | Même principe, avec une limite de 3 secondes pour arrêter les boucles infinies. |
+| `FIX_BUG` | Corriger un programme fourni | Le code est compilé et exécuté (limite de 3 secondes pour arrêter les boucles infinies), puis sa sortie est comparée à la sortie attendue. |
+| `WRITE_CODE` | Écrire un programme complet | Même principe que le`FIX_BUG`. |
 
 ---
 
@@ -102,7 +102,7 @@ fr.eidd.javalearn
 | Patron | Où | Pourquoi |
 |---|---|---|
 | **Template Method** | `Exercise.check()` | Les étapes de la correction sont les mêmes pour tous les exercices (normaliser, comparer, construire le `Feedback`). Chaque sous-classe ne redéfinit que la comparaison. |
-| **Strategy** | `CodeRunner` (`OutputCodeRunner` en V1, `CompilingCodeRunner` en V2) | Pour changer de moteur d'exécution, on modifie une seule ligne dans `App`. |
+| **Strategy** | `CodeRunner` (`OutputCodeRunner` en V1, `CompilingCodeRunner` en V2) | V1 renvoie le texte tel quel, sans l'exécuter (utile pour les tests). V2 compile et exécute le code. `App` utilise V2. Pour changer de moteur, on modifie une seule ligne dans `App`. |
 | **Observer** | `ProgressService` et `ProgressListener` | Le tableau de bord se met à jour dès qu'un exercice est enregistré, sans que le service connaisse la vue. |
 | **Singleton** | `Session` | Un seul utilisateur est connecté à la fois, et cette information est accessible partout. |
 | **Aiguillage par type** | `ExerciseController` et l'interface `ExerciseView` | Chaque type d'exercice est associé à son panneau. Pour ajouter un type, on crée un panneau et on l'enregistre, sans modifier le contrôleur. |
