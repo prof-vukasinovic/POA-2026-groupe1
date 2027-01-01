@@ -49,10 +49,12 @@ class FillBlankExerciseTest {
     }
 
     @Test
-    void casseIgnoree() {
+    void casseRespectee() {
+        // Java est sensible a la casse : IF ne compile pas, string n'est pas String
         FillBlankExercise keyword = new FillBlankExercise("t-3", "___ (x > 0)",
                 Arrays.asList("if"), "mot-cle de condition");
-        assertTrue(keyword.check("IF").correct());
+        assertTrue(keyword.check("if").correct());
+        assertFalse(keyword.check("IF").correct());
     }
 
     @Test

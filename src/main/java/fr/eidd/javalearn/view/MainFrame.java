@@ -7,6 +7,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 
 import fr.eidd.javalearn.controller.CodeExerciseController;
+import fr.eidd.javalearn.controller.DashboardController;
 import fr.eidd.javalearn.controller.ExerciseController;
 import fr.eidd.javalearn.controller.LoginController;
 import fr.eidd.javalearn.controller.NavigationController;
@@ -37,8 +38,10 @@ public class MainFrame extends JFrame {
         CodeEditorPanel codeEditorPanel = new CodeEditorPanel(
                 new CodeExerciseController(codeRunner), exerciseController, navigation);
         LessonPanel lessonPanel = new LessonPanel(navigation, exerciseController);
-        DashboardPanel dashboardPanel = new DashboardPanel();
-        progressService.addListener(dashboardPanel);
+        // Le tableau de bord lit le MEME service de progression que celui ou les
+        // reponses sont enregistrees, et recoit la navigation (boutons Chapitres / Deconnexion)
+        DashboardPanel dashboardPanel = new DashboardPanel(
+                new DashboardController(progressService, chapterLoader, navigation), progressService);
 
         // Un panneau par type d'exercice, dans un conteneur avec son propre CardLayout
         CardLayout exerciseCards = new CardLayout();
@@ -65,7 +68,7 @@ public class MainFrame extends JFrame {
         });
 
         navigation.register(Screen.LOGIN, new LoginPanel(loginController, navigation));
-        navigation.register(Screen.REGISTER, new RegisterPanel(navigation));
+        navigation.register(Screen.REGISTER, new RegisterPanel(loginController));
         navigation.register(Screen.CHAPTERS,
                 new ChapterMenuPanel(chapterLoader.loadAll(), lessonPanel, navigation));
         navigation.register(Screen.LESSON, lessonPanel);
@@ -77,6 +80,6 @@ public class MainFrame extends JFrame {
         setLocationRelativeTo(null);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
 
-        navigation.show(Screen.CHAPTERS);   // TODO P3 : demarrer sur LOGIN quand la connexion marche
+        navigation.show(Screen.LOGIN);
     }
 }
