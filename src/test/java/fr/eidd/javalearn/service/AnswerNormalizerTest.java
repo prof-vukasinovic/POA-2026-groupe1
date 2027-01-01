@@ -15,8 +15,9 @@ class AnswerNormalizerTest {
     }
 
     @Test
-    void passeEnMinuscules() {
-        assertEquals("if", AnswerNormalizer.normalize("IF"));
+    void garderLaCasse() {
+        assertEquals("String", AnswerNormalizer.normalize("String"));
+        assertEquals("IF", AnswerNormalizer.normalize("IF"));
     }
 
     @Test

@@ -8,27 +8,36 @@ import fr.eidd.javalearn.service.CodeRunner;
 import fr.eidd.javalearn.service.RunResult;
 
 /**
- * Exercices de code (P4) : lance CodeRunner puis passe la sortie a check().
- * A appeler depuis un SwingWorker, jamais sur l'EDT (l'interface gelerait).
+ * Execute le code de l'eleve puis fait corriger sa sortie. (P4)
+ * Ne touche pas a la progression : CodeEditorPanel appelle
+ * ExerciseController.record(...) sur le thread de l'interface.
  */
 public class CodeExerciseController {
 
     private static final Duration TIMEOUT = Duration.ofSeconds(3);
 
-    private final CodeRunner codeRunner;
+    private final CodeRunner runner;
 
-    public CodeExerciseController(CodeRunner codeRunner) {
-        this.codeRunner = codeRunner;
+    public CodeExerciseController(CodeRunner runner) {
+        this.runner = runner;
     }
 
-    public Feedback submit(Exercise exercise, String sourceCode) {
-        RunResult result = codeRunner.run(sourceCode, TIMEOUT);
-        if (result.timedOut()) {
-            return new Feedback(false, "Temps depasse (boucle infinie ?)", exercise.getExplanation());
-        }
+    /** A appeler hors de l'EDT (SwingWorker). */
+    public Feedback run(Exercise exercise, String source) {
+        RunResult result = runner.run(source, TIMEOUT);
         if (!result.compiled()) {
-            return new Feedback(false, "Erreur : " + result.stderr(), exercise.getExplanation());
+            return error("Erreur de compilation :\n" + result.stderr());
+        }
+        if (result.timedOut()) {
+            return error("Temps dépassé : boucle infinie ?");
+        }
+        if (!result.stderr().isEmpty()) {
+            return error("Erreur à l'exécution :\n" + result.stderr());
         }
         return exercise.check(result.stdout());
+    }
+
+    private static Feedback error(String message) {
+        return new Feedback(false, message, "");
     }
 }

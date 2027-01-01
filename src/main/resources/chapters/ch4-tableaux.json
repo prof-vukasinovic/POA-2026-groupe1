@@ -1,0 +1,69 @@
+{
+  "id": "ch4",
+  "title": "Les tableaux",
+  "lesson": "Un tableau range plusieurs valeurs du même type sous un seul nom.\n\nint[] notes = {12, 15, 9};\n\nChaque case a un numéro, l'indice, qui commence à 0 : notes[0] vaut 12 et notes[2] vaut 9.\nnotes.length donne le nombre de cases, ici 3. Le dernier indice est donc notes.length - 1.\n\nPour parcourir un tableau :\nfor (int i = 0; i < notes.length; i++) {\n    System.out.println(notes[i]);\n}",
+  "exercises": [
+    {
+      "id": "ch4-1",
+      "type": "MCQ",
+      "question": "Avec int[] t = {5, 8, 2}; que vaut t[1] ?",
+      "choices": ["5", "8", "2"],
+      "answer": 1,
+      "explanation": "Les indices commencent à 0 : t[0] vaut 5 et t[1] vaut 8."
+    },
+    {
+      "id": "ch4-2",
+      "type": "MCQ",
+      "question": "Après int[] t = new int[4]; que vaut t[0] ?",
+      "choices": ["0", "4", "null"],
+      "answer": 0,
+      "explanation": "Les cases d'un nouveau tableau d'entiers valent 0."
+    },
+    {
+      "id": "ch4-3",
+      "type": "FILL_BLANK",
+      "code": "for (int i = 0; i < notes.___; i++)",
+      "answers": ["length"],
+      "explanation": "length donne le nombre de cases du tableau. Pour un tableau, il n'y a pas de parenthèses."
+    },
+    {
+      "id": "ch4-4",
+      "type": "FILL_BLANK",
+      "code": "int[] t = ___ int[5];",
+      "answers": ["new"],
+      "explanation": "Le mot-clé new crée le tableau, ici avec 5 cases."
+    },
+    {
+      "id": "ch4-5",
+      "type": "FIX_BUG",
+      "code": "public class Main {\n    public static void main(String[] args) {\n        int[] t = {3, 5, 8};\n        for (int i = 0; i <= t.length; i++) {\n            System.out.print(t[i] + \" \");\n        }\n    }\n}",
+      "expectedOutput": "3 5 8",
+      "hint": "Regarde la condition d'arrêt de la boucle",
+      "explanation": "Le dernier indice est t.length - 1. Il faut écrire i < t.length."
+    },
+    {
+      "id": "ch4-6",
+      "type": "FIX_BUG",
+      "code": "public class Main {\n    public static void main(String[] args) {\n        int[] t = {-4, -2, -9};\n        int max = 0;\n        for (int i = 1; i < t.length; i++) {\n            if (t[i] > max) {\n                max = t[i];\n            }\n        }\n        System.out.println(max);\n    }\n}",
+      "expectedOutput": "-2",
+      "hint": "Quelle valeur max a-t-il avant la boucle ?",
+      "explanation": "Toutes les valeurs sont négatives : il faut commencer avec int max = t[0]."
+    },
+    {
+      "id": "ch4-7",
+      "type": "WRITE_CODE",
+      "statement": "Calcule avec une boucle la somme des valeurs du tableau, puis affiche-la",
+      "starterCode": "public class Main {\n    public static void main(String[] args) {\n        int[] t = {4, 7, 9};\n        // ton code ici\n    }\n}",
+      "expectedOutput": "20",
+      "explanation": "On part de somme = 0, puis on ajoute chaque case : 4 + 7 + 9 = 20."
+    },
+    {
+      "id": "ch4-8",
+      "type": "WRITE_CODE",
+      "statement": "Compte les nombres pairs du tableau et affiche le résultat",
+      "starterCode": "public class Main {\n    public static void main(String[] args) {\n        int[] t = {3, 8, 5, 10, 6};\n        // ton code ici\n    }\n}",
+      "expectedOutput": "3",
+      "explanation": "Un nombre est pair si n % 2 == 0. Ici : 8, 10 et 6."
+    }
+  ]
+}
