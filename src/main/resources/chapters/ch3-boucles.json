@@ -1,0 +1,45 @@
+{
+  "id": "ch3",
+  "title": "Les boucles",
+  "lesson": "En Java, les boucles permettent de répéter un bloc d'instructions tant qu'une condition est vraie.\n\n1. La boucle for est utilisée quand le nombre de répétitions est connu à l'avance :\nfor (int i = 0; i < 5; i++) {\n    System.out.println(i);\n}\n\n2. La boucle while répète un bloc tant que la condition reste vraie :\nint compteur = 3;\nwhile (compteur > 0) {\n    System.out.println(compteur);\n    compteur--;\n}\n\n3. La boucle do-while exécute toujours son bloc au moins une fois avant de vérifier la condition.",
+  "exercises": [
+    {
+      "id": "ch3-1",
+      "type": "MCQ",
+      "question": "Combien de tours effectue la boucle : for (int i = 0; i < 3; i++) ?",
+      "choices": [
+        "2",
+        "3",
+        "4"
+      ],
+      "answer": 1,
+      "explanation": "La variable i prend successivement les valeurs 0, 1 et 2, ce qui fait 3 tours au total."
+    },
+    {
+      "id": "ch3-2",
+      "type": "FILL_BLANK",
+      "code": "for (int i = 0; i ___ 5; i++) {\n    System.out.println(i);\n}",
+      "answers": [
+        "<",
+        "<="
+      ],
+      "explanation": "Il faut un opérateur de comparaison (< ou <=) pour définir la condition d'arrêt de la boucle."
+    },
+    {
+      "id": "ch3-3",
+      "type": "FIX_BUG",
+      "code": "public class Main {\n    public static void main(String[] args) {\n        for (int i = 0; i > 3; i++) {\n            System.out.print(i);\n        }\n    }\n}",
+      "expectedOutput": "012",
+      "hint": "Regarde le sens du signe de comparaison dans la condition d'arrêt.",
+      "explanation": "Avec i = 0 au départ, la condition i > 3 est fausse dès le premier test. Il faut écrire i < 3."
+    },
+    {
+      "id": "ch3-4",
+      "type": "WRITE_CODE",
+      "statement": "Affiche 123 à l'écran à l'aide d'une boucle for.",
+      "starterCode": "public class Main {\n    public static void main(String[] args) {\n        // Écris ta boucle ici\n    }\n}",
+      "expectedOutput": "123",
+      "explanation": "Une boucle for allant de i = 1 à i <= 3 avec System.out.print(i) affiche 123."
+    }
+  ]
+}

@@ -1,22 +1,27 @@
 package fr.eidd.javalearn.view;
 
+import java.awt.CardLayout;
+
 import javax.swing.JFrame;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
 
 import fr.eidd.javalearn.controller.ExerciseController;
 import fr.eidd.javalearn.controller.LoginController;
 import fr.eidd.javalearn.controller.NavigationController;
+import fr.eidd.javalearn.model.ExerciseType;
 import fr.eidd.javalearn.service.AuthService;
 import fr.eidd.javalearn.service.ChapterLoader;
 import fr.eidd.javalearn.service.CodeRunner;
 import fr.eidd.javalearn.service.ProgressService;
 import fr.eidd.javalearn.view.exercise.McqPanel;
+import fr.eidd.javalearn.view.exercise.FillBlankPanel;
 
 /**
- * Fenetre principale (P2). SEUL P2 modifie ce fichier : les autres livrent un JPanel
- * et P2 l'enregistre ici. Ca evite les conflits Git.
+ * Fenetre principale (P2). SEUL P2 modifie ce fichier
  */
 public class MainFrame extends JFrame {
-
+//reçoit les 4 services de App = injection de dépendances
     public MainFrame(ChapterLoader chapterLoader, AuthService authService,
                      ProgressService progressService, CodeRunner codeRunner) {
         super("JavaLearn");
@@ -26,16 +31,37 @@ public class MainFrame extends JFrame {
         ExerciseController exerciseController = new ExerciseController(progressService);
 
         McqPanel mcqPanel = new McqPanel(exerciseController, navigation);
-        LessonPanel lessonPanel = new LessonPanel(navigation);
+        FillBlankPanel fillBlankPanel = new FillBlankPanel(exerciseController, navigation);
+        LessonPanel lessonPanel = new LessonPanel(navigation, exerciseController);
         DashboardPanel dashboardPanel = new DashboardPanel();
         progressService.addListener(dashboardPanel);
+
+        // Un panneau par type d'exercice, dans un conteneur avec son propre CardLayout
+        CardLayout exerciseCards = new CardLayout();
+        JPanel exerciseContainer = new JPanel(exerciseCards);
+        exerciseContainer.add(mcqPanel, ExerciseType.MCQ.name());
+        exerciseController.registerView(ExerciseType.MCQ, mcqPanel);
+        exerciseContainer.add(fillBlankPanel, ExerciseType.FILL_BLANK.name());
+        exerciseController.registerView(ExerciseType.FILL_BLANK, fillBlankPanel);
+        // FIX_BUG / WRITE_CODE : quand P4 livre.
+
+        exerciseController.setOnShowType(type -> {
+            exerciseCards.show(exerciseContainer, type.name());
+            navigation.show(Screen.EXERCISE);
+        });
+        exerciseController.setOnFinished(() -> {
+            JOptionPane.showMessageDialog(this,
+                    "Chapitre terminé : " + exerciseController.getCorrectCount()
+                            + "/" + exerciseController.getTotal() + " bonne(s) réponse(s)");
+            navigation.show(Screen.CHAPTERS);
+        });
 
         navigation.register(Screen.LOGIN, new LoginPanel(loginController, navigation));
         navigation.register(Screen.REGISTER, new RegisterPanel(navigation));
         navigation.register(Screen.CHAPTERS,
-                new ChapterMenuPanel(chapterLoader.loadAll(), lessonPanel, mcqPanel, navigation));
+                new ChapterMenuPanel(chapterLoader.loadAll(), lessonPanel, navigation));
         navigation.register(Screen.LESSON, lessonPanel);
-        navigation.register(Screen.EXERCISE, mcqPanel);
+        navigation.register(Screen.EXERCISE, exerciseContainer);
         navigation.register(Screen.DASHBOARD, dashboardPanel);
 
         setContentPane(navigation.getContainer());
