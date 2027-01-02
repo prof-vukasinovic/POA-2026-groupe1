@@ -1,0 +1,7 @@
+{
+  "id": "t4",
+  "title": "Exercice sans id",
+  "exercises": [
+    { "type": "MCQ", "question": "?", "choices": ["a", "b"], "answer": 0, "explanation": "a" }
+  ]
+}
