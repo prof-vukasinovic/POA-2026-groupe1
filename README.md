@@ -78,7 +78,7 @@ Chaque chapitre est un fichier JSON dans `src/main/resources/chapters/`. Pour aj
 | `MCQ` | Question à choix multiples | Comparaison avec la bonne réponse |
 | `FILL_BLANK` | Compléter un trou dans du code | Comparaison du texte après nettoyage des espaces en trop. Les majuscules comptent, comme en Java. |
 | `FIX_BUG` | Corriger un programme fourni | Le code est compilé et exécuté (limite de 3 secondes pour arrêter les boucles infinies), puis sa sortie est comparée à la sortie attendue. |
-| `WRITE_CODE` | Écrire un programme complet | Même principe que le`FIX_BUG`. |
+| `WRITE_CODE` | Écrire un programme complet | Même principe que le `FIX_BUG`. |
 
 ---
 
@@ -122,7 +122,7 @@ fr.eidd.javalearn
 mvn verify
 ```
 
-- **68 tests JUnit 5**, tous réussis.
+- **71 tests JUnit 5**, tous réussis.
 - Le rapport de couverture JaCoCo se trouve dans `target/site/jacoco/index.html`.
 
 **Objectif fixé en équipe : 70 % des lignes couvertes dans les couches testables (model, service, controller).** Les classes Swing (`view`) et `App` ne comptent pas dans cet objectif : on les vérifie en lançant l'application, pas avec des tests unitaires.
